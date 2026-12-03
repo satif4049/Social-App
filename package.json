@@ -1,0 +1,46 @@
+{
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1183.0",
+    "@aws-sdk/s3-request-presigner": "^3.1183.0",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
+    "multer": "^2.5.0",
+    "node-modules": "^1.0.1",
+    "typescript": "^7.0.2"
+  },
+  "name": "social-app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "./dist/index.js",
+  "scripts": {
+    "dev": "cross-env NODE_ENV=dev concurrently \"tsc --watch\" \"node --use-system-ca --watch dist/index.js\"",
+    "start": "cross-env NODE_ENV=prod node dist/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/node": "^26.6.6",
+    "bcrypt": "^6.0.0",
+    "concurrently": "^10.0.7",
+    "cors": "^2.8.6",
+    "cross-env": "^10.1.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.1",
+    "file-type": "^22.2.0",
+    "geoip-lite": "^2.0.3",
+    "google-auth-library": "^11.2.0",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.9.5",
+    "nodemailer": "^10.1.7",
+    "rate-limit-redis": "^6.0.2",
+    "redis": "^6.3.0",
+    "uuid": "^14.0.3",
+    "zod": "^4.6.5"
+  }
+}
