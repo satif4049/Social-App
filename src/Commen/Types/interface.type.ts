@@ -63,3 +63,31 @@ export interface IFollow {
   following: Types.ObjectId;
   status: followStatus;
 }
+
+export interface IMessageNotifation {
+  token: string;
+  data: {
+    body: string;
+    title: string;
+  };
+}
+
+
+export interface IPost {
+  content: string;
+  images: {
+  url: string;
+  key: string;
+}[]
+  userId: Types.ObjectId;
+}
+
+export interface IComment {
+  content: string;
+  image: {
+    url: string;
+    key: string;
+  } | undefined;
+  userId: Types.ObjectId;
+  postId: Types.ObjectId;
+}

@@ -15,8 +15,8 @@
    creatDocument(data: Partial<TDocumnt>) {
      return this.model.create(data);
    }
-   findDocument(options?: QueryOptions<TDocumnt>) {
-     return this.model.find(options);
+   findDocument(filter?: QueryFilter<TDocumnt>) {
+     return this.model.find(filter);
    }
    findOneDocument(filter: QueryFilter<TDocumnt>) {
      return this.model.findOne(filter);
@@ -42,10 +42,13 @@
    ) {
      return this.model.findByIdAndUpdate(_id, data, options);
    }
-   updateMany( filter: QueryFilter<TDocumnt>,
-         update: UpdateQuery<TDocumnt> ,
-         options?: MongooseUpdateQueryOptions<TDocumnt>){
-     return this.model.updateMany(filter , update , options)
+
+   updateMany(
+     filter: QueryFilter<TDocumnt>,
+     update: UpdateQuery<TDocumnt>,
+     options?: MongooseUpdateQueryOptions<TDocumnt>,
+   ) {
+     return this.model.updateMany(filter, update, options);
    }
    findOneAndDeleteByFilter(
      filter: QueryFilter<TDocumnt>,

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { IUser } from "../../Commen/Interface/user.interface.js";
 import { genderEnum, providersEnum, roleEnum } from "../../Commen/Types/Enum/all.enums.js";
+import securityServices from "../../Commen/Services/security.services.js";
 
 
 const userSchema = new mongoose.Schema<IUser>(
@@ -46,33 +47,36 @@ const userSchema = new mongoose.Schema<IUser>(
       max: [100, "Age Must Be At Most 100"],
     },
     googleSub: {
-  type: String,
-  unique: true,
-  sparse: true,
-},
+      type: String,
+      unique: true,
+      sparse: true,
+    },
     isEmailVerivcation: {
       type: Boolean,
       default: false,
     },
     isPrivate: {
-  type: Boolean,
-  default: false
-},
+      type: Boolean,
+      default: false,
+    },
     providers: {
       type: String,
-      enum:providersEnum,
+      enum: providersEnum,
       default: providersEnum.system,
     },
     profilePicture: {
       type: String,
     },
-     coverPicture:[String],
-    phone: String,
+    coverPicture: [String],
+    phone: {
+      type: String,
+    },
+    fcmToken: String,
   },
   {
     virtuals: {
       fullName: {
-        get(this:IUser){
+        get(this: IUser) {
           return `${this.firstName}  ___ ${this.lastName}`;
         },
       },
@@ -83,7 +87,28 @@ const userSchema = new mongoose.Schema<IUser>(
   },
 );
 
+
+userSchema.pre("save" , async function(){
+    const isPasswordModify = this.isModified("password")
+      const isPhoneModify = this.isModified("phone")
+      if(isPasswordModify)  this.password =  await securityServices.hash(this.password)
+      if (isPhoneModify)    this.phone =  securityServices.encryption(this.phone);
+})
+
+userSchema.post(["find" , 'findOne'] , function(data){
+  if (Array.isArray(data)) {
+      data.forEach((doc)=>{
+        if (doc.phone) doc.phone = securityServices.decryption(doc.phone);
+      })
+  }else{
+    if(data.phone) data.phone = securityServices.decryption(data.phone)
+  }
+})
+
+
+
+
 const User = mongoose.model<IUser>("User", userSchema);
-console.log("all Models", mongoose.models);
+
 
 export default User;

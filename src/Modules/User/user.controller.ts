@@ -112,4 +112,54 @@ userController.patch("/privacy", authenticate, async (req, res) => {
     User: result,
   });
 });
+
+userController.patch(
+  "/profile-picture",
+  authenticate,
+  multerUpload.single("file"),
+  async (req, res) => {
+   
+    const file = req.file;
+    if (!file) {
+      throw new BadRequestException( "Please uploud a profile picture",);
+    }
+    const resulte = await userServices.uploudProfilePicture(file as Express.Multer.File, req.authUser);
+    res.json({
+      Message: "Profile picture uplouded Successfuly ",
+      data: resulte,
+    });
+  },
+);
+
+
+userController.post(
+  "/save-token",
+  authenticate,
+  async (req, res) => {
+  const {fcmToken} = req.body
+
+    const resulte = await userServices.saveFcmToken(
+      fcmToken,
+     req.authUser._id
+    );
+    res.json({
+      Message: "FCM Token Save Successfuly ",
+      data: resulte,
+    });
+  },
+);
+
+userController.post("/send-notification", authenticate, async (req, res) => {
+  const { fcmToken } = req.authUser
+  console.log({fcmToken});
+  
+ const {title , body} = req.body
+  const resulte = await userServices.sendNotification(fcmToken as string, title , body );
+  res.json({
+    Message: "Notification Send Successfuly ",
+    data: resulte,
+  });
+});
+
+
 export default userController;

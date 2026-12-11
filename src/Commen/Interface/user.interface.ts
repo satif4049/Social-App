@@ -6,7 +6,7 @@ export interface IUser extends Document {
   firstName: string;
   lastName: string;
   email: string;
-  phone?: string | undefined;
+  phone: string ;
   password: string;
   gender: genderEnum;
   role: roleEnum;
@@ -17,4 +17,5 @@ export interface IUser extends Document {
   providers: providersEnum;
   profilePicture: string;
   coverPicture: [string];
+  fcmToken?:string
 }

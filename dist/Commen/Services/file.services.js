@@ -10,6 +10,18 @@ class FileService extends S3Bucket {
         await this.putObjectClient(fileKey, file);
         return this.getSignedUrl(fileKey);
     }
+    async uploadFiles(files, key) {
+        if (!files || !files.length || !key)
+            throw new BadRequestException("files or key missed");
+        const uploadedFiles = await Promise.all(files.map(async (file) => {
+            if (!file.mimetype || !file.path)
+                throw new BadRequestException("mimetype or path are missed");
+            const fileKey = `${key}/${file.filename}`;
+            await this.putObjectClient(fileKey, file);
+            return this.getSignedUrl(fileKey);
+        }));
+        return uploadedFiles;
+    }
     deleteFile(key) {
         return this.deletObjectClient(key);
     }

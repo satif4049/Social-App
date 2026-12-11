@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { genderEnum, providersEnum, roleEnum } from "../../Commen/Types/Enum/all.enums.js";
+import securityServices from "../../Commen/Services/security.services.js";
 const userSchema = new mongoose.Schema({
     firstName: {
         type: String,
@@ -52,7 +53,7 @@ const userSchema = new mongoose.Schema({
     },
     isPrivate: {
         type: Boolean,
-        default: false
+        default: false,
     },
     providers: {
         type: String,
@@ -63,7 +64,10 @@ const userSchema = new mongoose.Schema({
         type: String,
     },
     coverPicture: [String],
-    phone: String,
+    phone: {
+        type: String,
+    },
+    fcmToken: String,
 }, {
     virtuals: {
         fullName: {
@@ -76,6 +80,25 @@ const userSchema = new mongoose.Schema({
     toJSON: { virtuals: true },
     timestamps: true,
 });
+userSchema.pre("save", async function () {
+    const isPasswordModify = this.isModified("password");
+    const isPhoneModify = this.isModified("phone");
+    if (isPasswordModify)
+        this.password = await securityServices.hash(this.password);
+    if (isPhoneModify)
+        this.phone = securityServices.encryption(this.phone);
+});
+userSchema.post(["find", 'findOne'], function (data) {
+    if (Array.isArray(data)) {
+        data.forEach((doc) => {
+            if (doc.phone)
+                doc.phone = securityServices.decryption(doc.phone);
+        });
+    }
+    else {
+        if (data.phone)
+            data.phone = securityServices.decryption(data.phone);
+    }
+});
 const User = mongoose.model("User", userSchema);
-console.log("all Models", mongoose.models);
 export default User;

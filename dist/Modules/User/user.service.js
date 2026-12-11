@@ -4,10 +4,12 @@ import { ConfilectException, NotFoundException } from "../../Commen/Error/except
 import FileService from '../../Commen/Services/file.services.js';
 import FollowRepository from '../../DB/Repositories/follow.repository.js';
 import { followStatus } from '../../Commen/Types/Enum/all.enums.js';
+import Notifications from '../../Commen/Services/notification.service.js';
 class UserServices {
     userRepo = new UserRepository();
     fileService = new FileService();
     followRepo = new FollowRepository();
+    notificationService = new Notifications();
     getUserProfileById = async (user) => {
         if (!user) {
             throw new NotFoundException("User Not Found");
@@ -63,6 +65,22 @@ class UserServices {
     //       "Uplod-Test/5e014074976f66a42ac7a3fd3f2ad4981796224475904 ___ —Pngtree—fresh apple fruit red_13344485.png",
     //     );
     //   }
+    async uploudProfilePicture(file, user) {
+        const { url, key } = await this.fileService.uploadFile(file, "Profiles");
+        await this.userRepo.findOneAndUpdate({
+            filter: user._id,
+            data: { profilePicture: key },
+            options: { new: true },
+        });
+        return { url, key };
+    }
+    saveFcmToken(fcmToken, id) {
+        return this.userRepo.updateDocumentById(id, { fcmToken: fcmToken }, { new: true });
+    }
+    sendNotification(fcmToken, title, body) {
+        return this.notificationService.sendToDevice({ token: fcmToken, data: { title, body } });
+    }
+    // ######################################
     followUser = async (followerId, followingId) => {
         if (followerId.equals(followingId)) {
             throw new Error("You cannot follow yourself");
@@ -166,7 +184,8 @@ class UserServices {
         }
         // Escape special regex characters
         const escapedSearch = searchValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        return this.userRepo.findDocument({
+        return this.userRepo
+            .findDocument({
             _id: { $ne: currentUserId },
             $or: [
                 {

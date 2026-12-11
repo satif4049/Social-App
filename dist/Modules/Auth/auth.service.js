@@ -42,21 +42,21 @@ class AuthenticationService {
         if (isEmailExist)
             throw new ConfilectException("Email Already Exist");
         // Encryption
-        let encryptedNumber;
-        if (phone)
-            encryptedNumber = securityServices.encryption(phone);
-        //  hashing
-        const passwordHashing = await securityServices.hash(password);
-        console.log("BEFORE CREATE:", passwordHashing);
+        // let encryptedNumber;
+        // if (phone) encryptedNumber = securityServices.encryption(phone);
+        // console.log(phone);
+        // //  hashing
+        // const passwordHashing = await securityServices.hash(password);
+        // console.log("BEFORE CREATE:", passwordHashing);
         this.handleSendingVerficationOtp(email);
         return await this.userRepo.creatDocument({
             firstName,
             lastName,
             email,
-            password: passwordHashing,
+            password: password,
             gender,
             age,
-            phone: encryptedNumber || undefined,
+            phone: phone ?? "",
             role,
         });
     }
@@ -111,6 +111,7 @@ class AuthenticationService {
         console.log("ROLE FROM DATABASE:", user.role);
         console.log("FULL USER:", user.toObject());
         console.log({ user });
+        console.log(password, user.password);
         const isPasswordMatched = await securityServices.compareTwoHashs(password, user.password);
         console.log({ isPasswordMatched });
         if (!isPasswordMatched)

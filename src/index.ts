@@ -5,10 +5,12 @@ import globalErrorHandler from "./Middlewares/golobal-error-handler-middleware.j
 import dpConnection from "./DB/db.connection.js"
 import { redisConnection } from "./Commen/Clints/redis.clint.js"
 import userController from "./Modules/User/user.controller.js"
+import cors from "cors"
+import postController from "./Modules/Post/post.controller.js"
 const app:express.Application = express()
 await dpConnection();
 await redisConnection();
-app.use(express.json())
+app.use(cors(),express.json())
 
 app.get("/" , (req:express.Request , res:express.Response)=>{
     res.json("helooo")
@@ -16,7 +18,7 @@ app.get("/" , (req:express.Request , res:express.Response)=>{
 
 app.use("/auth" , authController)
 app.use("/user", userController);
-
+app.use("/post", postController);
 app.use(globalErrorHandler);
 
 

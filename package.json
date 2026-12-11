@@ -5,6 +5,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
+    "firebase-admin": "^14.5.1",
     "multer": "^2.5.0",
     "node-modules": "^1.0.1",
     "typescript": "^7.0.2"
@@ -23,6 +24,7 @@
   "type": "module",
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
     "@types/node": "^26.6.6",
     "bcrypt": "^6.0.0",
     "concurrently": "^10.0.7",

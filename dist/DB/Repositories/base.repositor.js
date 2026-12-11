@@ -7,8 +7,8 @@ export default class BaseRepository {
     creatDocument(data) {
         return this.model.create(data);
     }
-    findDocument(options) {
-        return this.model.find(options);
+    findDocument(filter) {
+        return this.model.find(filter);
     }
     findOneDocument(filter) {
         return this.model.findOne(filter);

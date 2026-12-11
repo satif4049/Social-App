@@ -9,11 +9,13 @@ import { signUPBody } from '../Auth/Auth.dto.js';
 import FileService from '../../Commen/Services/file.services.js';
 import FollowRepository from '../../DB/Repositories/follow.repository.js';
 import { followStatus } from '../../Commen/Types/Enum/all.enums.js';
+import Notifications from '../../Commen/Services/notification.service.js';
 
 class UserServices {
   private userRepo = new UserRepository();
   private fileService = new FileService();
   private followRepo = new FollowRepository();
+  private notificationService = new Notifications()
   getUserProfileById = async (user: Partial<IUser>) => {
     if (!user) {
       throw new NotFoundException("User Not Found");
@@ -73,6 +75,25 @@ class UserServices {
   //     );
   //   }
 
+  async uploudProfilePicture(file: Express.Multer.File, user: IUser) {
+    const { url, key } = await this.fileService.uploadFile(file, "Profiles");
+
+    await this.userRepo.findOneAndUpdate({
+      filter: user._id,
+      data: { profilePicture: key },
+      options: { new: true },
+    });
+
+    return { url, key };
+  }
+  saveFcmToken(fcmToken:string , id:Types.ObjectId){
+    return this.userRepo.updateDocumentById(id ,{fcmToken:fcmToken} , {new:true})
+  }
+  sendNotification(fcmToken:string , title:string , body:string){
+    return this.notificationService.sendToDevice({token:fcmToken , data:{title , body}})
+  }
+
+  // ######################################
   followUser = async (
     followerId: Types.ObjectId,
     followingId: Types.ObjectId,
@@ -121,9 +142,6 @@ class UserServices {
     }
   };
 
-
-
-
   unfollowUser = async (
     followerId: Types.ObjectId,
     followingId: Types.ObjectId,
@@ -140,58 +158,58 @@ class UserServices {
     return { message: "Unfollowed successfully" };
   };
 
-//   // 3. Get Incoming Follow Requests
-//   getFollowRequests = async (userId: Types.ObjectId) => {
-//     return FollowModel.find({
-//       following: userId,
-//       status: FollowStatus.pending,
-//     }).populate("follower", "firstName lastName profilePicture");
-//   };
+  //   // 3. Get Incoming Follow Requests
+  //   getFollowRequests = async (userId: Types.ObjectId) => {
+  //     return FollowModel.find({
+  //       following: userId,
+  //       status: FollowStatus.pending,
+  //     }).populate("follower", "firstName lastName profilePicture");
+  //   };
 
-//   // 4. Accept Follow Request
-//   acceptFollowRequest = async (
-//     userId: Types.ObjectId,
-//     followerId: Types.ObjectId,
-//   ) => {
-//     const request = await FollowModel.findOneAndUpdate(
-//       {
-//         follower: followerId,
-//         following: userId,
-//         status: FollowStatus.pending,
-//       },
-//       {
-//         status: FollowStatus.accepted,
-//       },
-//       { new: true },
-//     );
+  //   // 4. Accept Follow Request
+  //   acceptFollowRequest = async (
+  //     userId: Types.ObjectId,
+  //     followerId: Types.ObjectId,
+  //   ) => {
+  //     const request = await FollowModel.findOneAndUpdate(
+  //       {
+  //         follower: followerId,
+  //         following: userId,
+  //         status: FollowStatus.pending,
+  //       },
+  //       {
+  //         status: FollowStatus.accepted,
+  //       },
+  //       { new: true },
+  //     );
 
-//     if (!request) {
-//       throw new Error("Follow request not found");
-//     }
+  //     if (!request) {
+  //       throw new Error("Follow request not found");
+  //     }
 
-//     return {
-//       message: "Follow request accepted",
-//       request,
-//     };
-//   };
+  //     return {
+  //       message: "Follow request accepted",
+  //       request,
+  //     };
+  //   };
 
-//   // 5. Reject Follow Request
-//   rejectFollowRequest = async (
-//     userId: Types.ObjectId,
-//     followerId: Types.ObjectId,
-//   ) => {
-//     const request = await FollowModel.findOneAndDelete({
-//       follower: followerId,
-//       following: userId,
-//       status: FollowStatus.pending,
-//     });
+  //   // 5. Reject Follow Request
+  //   rejectFollowRequest = async (
+  //     userId: Types.ObjectId,
+  //     followerId: Types.ObjectId,
+  //   ) => {
+  //     const request = await FollowModel.findOneAndDelete({
+  //       follower: followerId,
+  //       following: userId,
+  //       status: FollowStatus.pending,
+  //     });
 
-//     if (!request) {
-//       throw new Error("Follow request not found");
-//     }
+  //     if (!request) {
+  //       throw new Error("Follow request not found");
+  //     }
 
-//     return { message: "Follow request rejected" };
-//   };
+  //     return { message: "Follow request rejected" };
+  //   };
 
   // 6. Search Users
   searchUsers = async (currentUserId: Types.ObjectId, search: string) => {
@@ -204,68 +222,69 @@ class UserServices {
     // Escape special regex characters
     const escapedSearch = searchValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-    return this.userRepo.findDocument({
-      _id: { $ne: currentUserId },
-      $or: [
-        {
-          firstName: {
-            $regex: escapedSearch,
-            $options: "i",
+    return this.userRepo
+      .findDocument({
+        _id: { $ne: currentUserId },
+        $or: [
+          {
+            firstName: {
+              $regex: escapedSearch,
+              $options: "i",
+            },
           },
-        },
-        {
-          lastName: {
-            $regex: escapedSearch,
-            $options: "i",
+          {
+            lastName: {
+              $regex: escapedSearch,
+              $options: "i",
+            },
           },
-        },
-      ],
-    })
+        ],
+      })
       .select("firstName lastName profilePicture isPrivate")
       .limit(10);
   };
 
-//   // 7. Get User Suggestions
-//   getUserSuggestions = async (currentUserId: Types.ObjectId) => {
-//     // Get all users that I already followed or requested
-//     const myRelationships = await FollowModel.find({
-//       follower: currentUserId,
-//     }).select("following");
+  //   // 7. Get User Suggestions
+  //   getUserSuggestions = async (currentUserId: Types.ObjectId) => {
+  //     // Get all users that I already followed or requested
+  //     const myRelationships = await FollowModel.find({
+  //       follower: currentUserId,
+  //     }).select("following");
 
-//     const excludedIds = [
-//       currentUserId,
-//       ...myRelationships.map((item) => item.following),
-//     ];
+  //     const excludedIds = [
+  //       currentUserId,
+  //       ...myRelationships.map((item) => item.following),
+  //     ];
 
-//     // Get users I follow with accepted status
-//     const myFollowing = await FollowModel.find({
-//       follower: currentUserId,
-//       status: FollowStatus.accepted,
-//     }).select("following");
+  //     // Get users I follow with accepted status
+  //     const myFollowing = await FollowModel.find({
+  //       follower: currentUserId,
+  //       status: FollowStatus.accepted,
+  //     }).select("following");
 
-//     const followingIds = myFollowing.map((item) => item.following);
+  //     const followingIds = myFollowing.map((item) => item.following);
 
-//     if (!followingIds.length) {
-//       return [];
-//     }
+  //     if (!followingIds.length) {
+  //       return [];
+  //     }
 
-//     // Find users followed by people I follow
-//     const suggestions = await FollowModel.distinct("following", {
-//       follower: { $in: followingIds },
-//       status: FollowStatus.accepted,
-//       following: { $nin: excludedIds },
-//     });
+  //     // Find users followed by people I follow
+  //     const suggestions = await FollowModel.distinct("following", {
+  //       follower: { $in: followingIds },
+  //       status: FollowStatus.accepted,
+  //       following: { $nin: excludedIds },
+  //     });
 
-//     return UserModel.find({
-//       _id: { $in: suggestions },
-//     })
-//       .select("firstName lastName profilePicture isPrivate")
-//       .limit(10);
-//   };
+  //     return UserModel.find({
+  //       _id: { $in: suggestions },
+  //     })
+  //       .select("firstName lastName profilePicture isPrivate")
+  //       .limit(10);
+  //   };
 
   // 8. Update Account Privacy
   updatePrivacy = async (userId: Types.ObjectId, isPrivate: boolean) => {
-    const user = await this.userRepo.findDocumentByID({id:userId});
+    const user = await this.userRepo.findDocumentByID({ id: userId });
 
     if (!user) {
       throw new Error("User not found");
@@ -293,36 +312,34 @@ class UserServices {
     };
   };
 
-//   // 9. Check if current user can view a private account
-//   canViewPrivateProfile = async (
-//     currentUserId: Types.ObjectId,
-//     targetUserId: Types.ObjectId,
-//   ) => {
-//     if (currentUserId.equals(targetUserId)) {
-//       return true;
-//     }
+  //   // 9. Check if current user can view a private account
+  //   canViewPrivateProfile = async (
+  //     currentUserId: Types.ObjectId,
+  //     targetUserId: Types.ObjectId,
+  //   ) => {
+  //     if (currentUserId.equals(targetUserId)) {
+  //       return true;
+  //     }
 
-//     const targetUser =
-//       await UserModel.findById(targetUserId).select("isPrivate");
+  //     const targetUser =
+  //       await UserModel.findById(targetUserId).select("isPrivate");
 
-//     if (!targetUser) {
-//       throw new Error("User not found");
-//     }
+  //     if (!targetUser) {
+  //       throw new Error("User not found");
+  //     }
 
-//     if (!targetUser.isPrivate) {
-//       return true;
-//     }
+  //     if (!targetUser.isPrivate) {
+  //       return true;
+  //     }
 
-//     const acceptedFollow = await FollowModel.exists({
-//       follower: currentUserId,
-//       following: targetUserId,
-//       status: FollowStatus.accepted,
-//     });
+  //     const acceptedFollow = await FollowModel.exists({
+  //       follower: currentUserId,
+  //       following: targetUserId,
+  //       status: FollowStatus.accepted,
+  //     });
 
-//     return Boolean(acceptedFollow);
-//   };
-
-
+  //     return Boolean(acceptedFollow);
+  //   };
 }
 
 
