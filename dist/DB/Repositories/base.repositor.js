@@ -7,8 +7,8 @@ export default class BaseRepository {
     creatDocument(data) {
         return this.model.create(data);
     }
-    findDocument(filter) {
-        return this.model.find(filter);
+    findDocument(filter, options) {
+        return this.model.find(filter, options);
     }
     findOneDocument(filter) {
         return this.model.findOne(filter);
@@ -32,5 +32,30 @@ export default class BaseRepository {
     }
     findOneAndUpdate({ filter, data, options, }) {
         return this.model.findOneAndUpdate(filter, data, options);
+    }
+    find({ filter = {}, options = {}, } = {}) {
+        const doc = this.model.find(filter);
+        if (options.select) {
+            doc.select(options.select);
+        }
+        if (options.sort) {
+            doc.sort(options.sort);
+        }
+        if (options.populate) {
+            doc.populate(options.populate);
+        }
+        if (options.skip !== undefined) {
+            doc.skip(options.skip);
+        }
+        if (options.limit !== undefined) {
+            doc.limit(options.limit);
+        }
+        if (options.lean) {
+            doc.lean();
+        }
+        return doc.exec();
+    }
+    countDocument({ filter = {} } = {}) {
+        return this.model.countDocuments(filter);
     }
 }

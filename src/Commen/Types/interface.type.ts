@@ -69,25 +69,59 @@ export interface IMessageNotifation {
   data: {
     body: string;
     title: string;
+    notificationId: string;
+    targetId: string;
+    type: string;
   };
 }
 
 
+
+
+
+
 export interface IPost {
-  content: string;
+  content: string | undefined;
   images: {
-  url: string;
-  key: string;
-}[]
+    url: string;
+    key: string;
+  }[] ;
   userId: Types.ObjectId;
+  tags: Types.ObjectId[];
+  hiddenBy: Types.ObjectId[];
+  visibility: "public" | "private";
+  createdAt?: Date;
+  updatedAt?: Date;
 }
+
 
 export interface IComment {
   content: string;
-  image: {
-    url: string;
-    key: string;
-  } | undefined;
+  image:
+    | {
+        url: string;
+        key: string;
+      }
+    | undefined;
   userId: Types.ObjectId;
   postId: Types.ObjectId;
+  parentId?: Types.ObjectId | null;
 }
+
+
+export enum notificationTypeEnum {
+  COMMENT = "comment",
+  REPLY = "reply",
+}
+
+export interface INotification {
+  _id?: Types.ObjectId;
+  recipient_id: Types.ObjectId;
+  sender_id: Types.ObjectId;
+  type: notificationTypeEnum;
+  target_id: Types.ObjectId;
+  is_seen: boolean;
+  created_at: Date;
+}
+
+export { roleEnum };

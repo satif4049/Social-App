@@ -1,7 +1,7 @@
 import firebaseConfig from "../../Configs/firebase.config.js";
 import { IMessageNotifation } from "../Types/interface.type.js";
 
-class Notifications {
+class FireBaseNotifications {
   sendToDevice({ token, data }: IMessageNotifation) {
     return firebaseConfig.messaging().send({ token, data });
   }
@@ -21,4 +21,4 @@ class Notifications {
 }
 
 
-export default Notifications
+export default  FireBaseNotifications

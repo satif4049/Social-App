@@ -5,6 +5,7 @@ import { multerUpload } from "../../Middlewares/multer.middleware.js";
 import { roleEnum } from "../../Commen/Types/Enum/all.enums.js";
 import { authenticate } from "../../Middlewares/authentication.middleware.js";
 import { BadRequestException } from "../../Commen/Error/exception.error.js";
+import { responseFormatter } from "../../Middlewares/response-handler-middleware.js";
 const userController = Router();
 // user
 userController.get("/profile", authenticate, authorize([roleEnum.user]), async (req, res) => {
@@ -12,10 +13,10 @@ userController.get("/profile", authenticate, authorize([roleEnum.user]), async (
     res.json({ Message: "Get User Profile Successfuly ", User: userProfile });
 });
 // admin
-userController.get("/users", authenticate, authorize([roleEnum.admin]), async (req, res) => {
+userController.get("/users", authenticate, authorize([roleEnum.admin]), responseFormatter(async (req, res) => {
     const usersProfile = await userServices.getUsersProfile();
-    res.json({ Message: "Get User Profile Successfuly ", usersProfile });
-});
+    return { message: "Get User Profile Successfuly ", data: usersProfile, status: 200 };
+}));
 userController.patch("/updateprofile", authenticate, async (req, res) => {
     console.log(req.authUser);
     const userProfile = await userServices.updateUserProfileById(req.authUser._id, req.body);

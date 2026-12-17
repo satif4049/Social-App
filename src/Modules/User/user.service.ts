@@ -1,21 +1,24 @@
-import { Types } from 'mongoose';
+import { Types } from "mongoose";
 import tokenServices from "../../Commen/Services/token.services.js";
 import securityServices from "../../Commen/Services/security.services.js";
 import UserRepository from "../../DB/Repositories/user.repository.js";
 import RedisServices from "../../Commen/Services/redis.services.js";
 import { IUser } from "../../Commen/Interface/user.interface.js";
-import { ConfilectException, NotFoundException } from "../../Commen/Error/exception.error.js";
-import { signUPBody } from '../Auth/Auth.dto.js';
-import FileService from '../../Commen/Services/file.services.js';
-import FollowRepository from '../../DB/Repositories/follow.repository.js';
-import { followStatus } from '../../Commen/Types/Enum/all.enums.js';
-import Notifications from '../../Commen/Services/notification.service.js';
+import {
+  ConfilectException,
+  NotFoundException,
+} from "../../Commen/Error/exception.error.js";
+import { signUPBody } from "../Auth/Auth.dto.js";
+import FileService from "../../Commen/Services/file.services.js";
+import FollowRepository from "../../DB/Repositories/follow.repository.js";
+import { followStatus } from "../../Commen/Types/Enum/all.enums.js";
+import Notifications from "../../Commen/Services/notification.js";
 
 class UserServices {
   private userRepo = new UserRepository();
   private fileService = new FileService();
   private followRepo = new FollowRepository();
-  private notificationService = new Notifications()
+  private notificationService = new Notifications();
   getUserProfileById = async (user: Partial<IUser>) => {
     if (!user) {
       throw new NotFoundException("User Not Found");
@@ -86,11 +89,18 @@ class UserServices {
 
     return { url, key };
   }
-  saveFcmToken(fcmToken:string , id:Types.ObjectId){
-    return this.userRepo.updateDocumentById(id ,{fcmToken:fcmToken} , {new:true})
+  saveFcmToken(fcmToken: string, id: Types.ObjectId) {
+    return this.userRepo.updateDocumentById(
+      id,
+      { fcmToken: fcmToken },
+      { new: true },
+    );
   }
-  sendNotification(fcmToken:string , title:string , body:string){
-    return this.notificationService.sendToDevice({token:fcmToken , data:{title , body}})
+  sendNotification(fcmToken: string, title: string, body: string) {
+    return this.notificationService.sendToDevice({
+      token: fcmToken,
+      data: { title, body },
+    });
   }
 
   // ######################################
@@ -342,5 +352,4 @@ class UserServices {
   //   };
 }
 
-
-export default new UserServices()
+export default new UserServices();

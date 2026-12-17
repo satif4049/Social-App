@@ -25,6 +25,11 @@ const commentSchema = new Schema<IComment>(
       ref: "Post",
       required: true,
     },
+    parentId: {
+      type: Schema.Types.ObjectId,
+      ref: "Comment",
+      default: null,
+    },
   },
   {
     timestamps: true,

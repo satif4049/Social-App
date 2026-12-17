@@ -2,21 +2,33 @@
    isValidObjectId,
    Model,
    MongooseUpdateQueryOptions,
+   PopulateOptions,
    ProjectionType,
    QueryFilter,
    QueryOptions,
+   SortOrder,
    Types,
    UpdateQuery,
   
  } from "mongoose";
- 
+ interface IFindOptions<T> {
+   select?: ProjectionType<T>;
+   sort?: Record<string, SortOrder>;
+   populate?: PopulateOptions | (string | PopulateOptions)[];
+   skip?: number;
+   limit?: number;
+   lean?: boolean;
+ }
  export default abstract class BaseRepository<TDocumnt> {
    constructor(protected model: Model<TDocumnt>) {}
    creatDocument(data: Partial<TDocumnt>) {
      return this.model.create(data);
    }
-   findDocument(filter?: QueryFilter<TDocumnt>) {
-     return this.model.find(filter);
+   findDocument(
+     filter?: QueryFilter<TDocumnt>,
+     options?: QueryOptions<TDocumnt>,
+   ) {
+     return this.model.find(filter, options);
    }
    findOneDocument(filter: QueryFilter<TDocumnt>) {
      return this.model.findOne(filter);
@@ -68,31 +80,47 @@
    }) {
      return this.model.findOneAndUpdate(filter, data, options);
    }
-   //  find({ filter = {}, options = {} } = {}) {
-   //    const doc = this.model.find(filter);
-   //    if (options.select) {
-   //      doc.select(options.select);
-   //    }
-   //    if (options.sort) {
-   //      doc.sort(options.sort);
-   //    }
-   //    if (options.populate) {
-   //      doc.populate(options.populate);
-   //    }
-   //    if (options.skip) {
-   //      doc.skip(options.skip);
-   //    }
-   //    if (options.limit) {
-   //      doc.limit(options.limit);
-   //    }
-   //    if (options.lean) {
-   //      doc.lean(options.lean);
-   //    }
-   //    return doc.exec();
-   //  }
-   //  countDocument({ filter = {} } = {}) {
-   //    return this.model.countDocuments(filter);
-   //  }
+   find({
+     filter = {},
+     options = {},
+   }: {
+     filter?: QueryFilter<TDocumnt>;
+     options?: IFindOptions<TDocumnt>;
+   } = {}) {
+     const doc = this.model.find(filter);
+
+     if (options.select) {
+       doc.select(options.select);
+     }
+
+     if (options.sort) {
+       doc.sort(options.sort);
+     }
+
+     if (options.populate) {
+       doc.populate(options.populate);
+     }
+
+     if (options.skip !== undefined) {
+       doc.skip(options.skip);
+     }
+
+     if (options.limit !== undefined) {
+       doc.limit(options.limit);
+     }
+
+     if (options.lean) {
+       doc.lean();
+     }
+
+     return doc.exec();
+   }
+   countDocument({ filter = {} } = {}) {
+     return this.model.countDocuments(filter);
+   }
+   deleteDEcument(filter: QueryFilter<TDocumnt>) {
+     return this.model.deleteOne(filter);
+   }
  }
 
 

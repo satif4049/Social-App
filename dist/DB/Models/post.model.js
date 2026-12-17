@@ -1,19 +1,52 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
 const postSchema = new Schema({
     content: {
         type: String,
-        required: true,
         trim: true,
     },
-    images: {
-        type: [String],
-        default: [],
-    },
+    images: [
+        {
+            url: {
+                type: String,
+                required: true,
+            },
+            key: {
+                type: String,
+                required: true,
+            },
+        },
+    ],
     userId: {
         type: Schema.Types.ObjectId,
         ref: "User",
         required: true,
     },
-}, { timestamps: true });
-export const PostModel = mongoose.model("Post", postSchema);
+    tags: [
+        {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+        },
+    ],
+    visibility: {
+        type: String,
+        enum: ["public", "private"],
+        default: "public",
+    },
+    hiddenBy: [
+        {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+        },
+    ],
+}, {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+});
+postSchema.virtual("comments", {
+    ref: "Comment",
+    localField: "_id",
+    foreignField: "postId",
+});
+export const PostModel = model("Post", postSchema);
 console.log("all Models", mongoose.models);

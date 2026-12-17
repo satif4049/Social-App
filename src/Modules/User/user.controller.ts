@@ -5,6 +5,7 @@ import { multerUpload } from "../../Middlewares/multer.middleware.js";
 import { roleEnum } from "../../Commen/Types/Enum/all.enums.js";
 import { authenticate } from "../../Middlewares/authentication.middleware.js";
 import { BadRequestException } from "../../Commen/Error/exception.error.js";
+import { responseFormatter } from "../../Middlewares/response-handler-middleware.js";
 
 
 
@@ -25,10 +26,11 @@ userController.get(
   "/users",
   authenticate,
   authorize([roleEnum.admin]),
-  async (req, res) => {
+  responseFormatter(async (req:Request, res:Response) => {
     const usersProfile = await userServices.getUsersProfile();
-    res.json({ Message: "Get User Profile Successfuly ", usersProfile });
-  },
+    return { message:"Get User Profile Successfuly " , data: usersProfile , status:200}
+   
+  }),
 );
 
 userController.patch("/updateprofile", authenticate, async (req, res) => {

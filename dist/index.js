@@ -7,6 +7,8 @@ import { redisConnection } from "./Commen/Clints/redis.clint.js";
 import userController from "./Modules/User/user.controller.js";
 import cors from "cors";
 import postController from "./Modules/Post/post.controller.js";
+import { mainSchema } from "./GraphQL/main.schema.js";
+import { createHandler } from "graphql-http/lib/use/express";
 const app = express();
 await dpConnection();
 await redisConnection();
@@ -14,6 +16,7 @@ app.use(cors(), express.json());
 app.get("/", (req, res) => {
     res.json("helooo");
 });
+app.use("/graphQl", createHandler({ schema: mainSchema }));
 app.use("/auth", authController);
 app.use("/user", userController);
 app.use("/post", postController);

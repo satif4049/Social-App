@@ -1,60 +1,90 @@
 import { Router } from "express";
-import postServices from "./post.service.js";
-import { multerUpload } from "../../Middlewares/multer.middleware.js";
-import { authenticate } from "../../Middlewares/authentication.middleware.js";
-import { BadRequestException } from "../../Commen/Error/exception.error.js";
 import { Types } from "mongoose";
+import { authenticate } from "../../Middlewares/authentication.middleware.js";
+import { multerUpload } from "../../Middlewares/multer.middleware.js";
+import { responseFormatter } from "../../Middlewares/response-handler-middleware.js";
+import postServices from "../Post/post.service.js";
+import { authorize } from "../../Middlewares/authorization.middleware.js";
+import { roleEnum } from "../../Commen/Types/Enum/all.enums.js";
 const postController = Router();
-postController.post("/createPost", authenticate, multerUpload.array("images", 10), async (req, res) => {
-    const post = await postServices.createPost(req.authUser._id, {
+// Add Post
+postController.post("/creat-post", authenticate, multerUpload.array("images", 10), responseFormatter(async (req, res) => {
+    const post = await postServices.addPost(req.body, req.files || [], req.authUser);
+    return {
+        message: "Post Created Successfully",
+        data: post,
+        status: 201,
+    };
+}));
+// Edit Post
+postController.patch("/:postId", authenticate, authorize([roleEnum.user]), multerUpload.array("images", 10), responseFormatter(async (req, res) => {
+    const postId = new Types.ObjectId(req.params.postId);
+    const updatedPost = await postServices.editPost(postId, req.authUser._id, {
         content: req.body.content,
-    }, req.files);
-    res.status(201).json({
-        message: "Post created successfully",
-        post,
-    });
-});
-// Get All Posts
-postController.get("/", authenticate, async (req, res) => {
+        tags: req.body.tags ? JSON.parse(req.body.tags) : undefined,
+    }, req.files || []);
+    return {
+        message: "Post Updated Successfully",
+        data: updatedPost,
+        status: 200,
+    };
+}));
+// Get All Posts - Home Page
+postController.get("/get-posts", authenticate, authorize([roleEnum.admin]), responseFormatter(async (req, res) => {
     const posts = await postServices.getAllPosts(req.authUser._id);
-    res.status(200).json({
-        message: "Posts retrieved successfully",
-        posts,
-    });
-});
-// Get Single Post
-postController.get("/get-single-post", authenticate, async (req, res) => {
-    const post = await postServices.getSinglePost(req.body);
-    res.status(200).json({
-        message: "Post retrieved successfully",
-        post,
-    });
-});
-// Update Post
-postController.patch("/:postId", authenticate, multerUpload.array("images", 10), async (req, res) => {
+    return {
+        message: "Get All Posts Successfully",
+        data: posts,
+        status: 200,
+    };
+}));
+// Get My Posts
+postController.get("/my-posts", authenticate, authorize([roleEnum.user]), responseFormatter(async (req, res) => {
+    const posts = await postServices.getMyPosts(req.authUser._id);
+    return {
+        message: "Get My Posts Successfully",
+        data: posts,
+        status: 200,
+    };
+}));
+// Get User Posts
+postController.get("/user/:userId", authenticate, authorize([roleEnum.user]), responseFormatter(async (req, res) => {
+    const userId = new Types.ObjectId(req.params.userId);
+    const posts = await postServices.getUserPosts(userId);
+    return {
+        message: "Get User Posts Successfully",
+        data: posts,
+        status: 200,
+    };
+}));
+// Hide Post
+postController.patch("/hide/:postId", authenticate, authorize([roleEnum.user]), responseFormatter(async (req, res) => {
     const postId = new Types.ObjectId(req.params.postId);
-    console.log({ postId });
-    if (!Types.ObjectId.isValid(postId)) {
-        throw new BadRequestException("Invalid Post ID");
-    }
-    const post = await postServices.updatePost(req.authUser._id, postId, {
-        content: req.body.content,
-    }, req.files);
-    res.status(200).json({
-        message: "Post updated successfully",
-        post,
-    });
-});
+    const post = await postServices.hidePost(postId, req.authUser._id);
+    return {
+        message: "Post Hidden Successfully",
+        data: post,
+        status: 200,
+    };
+}));
+// Report Post
+postController.post("/report/:postId", authenticate, authorize([roleEnum.user]), responseFormatter(async (req, res) => {
+    const postId = new Types.ObjectId(req.params.postId);
+    const result = await postServices.reportPost(postId, req.authUser._id, req.body.reason);
+    return {
+        message: "Post Reported Successfully",
+        data: result,
+        status: 201,
+    };
+}));
 // Delete Post
-postController.delete("/:postId", authenticate, async (req, res) => {
+postController.delete("/:postId", authenticate, authorize([roleEnum.user]), responseFormatter(async (req, res) => {
     const postId = new Types.ObjectId(req.params.postId);
-    if (!Types.ObjectId.isValid(postId)) {
-        throw new BadRequestException("Invalid Post ID");
-    }
-    const post = await postServices.deletePost(req.authUser._id, postId);
-    res.status(200).json({
-        message: "Post deleted successfully",
-        post,
-    });
-});
+    const deletedPost = await postServices.deletePost(postId, req.authUser._id);
+    return {
+        message: "Post Deleted Successfully",
+        data: deletedPost,
+        status: 200,
+    };
+}));
 export default postController;
